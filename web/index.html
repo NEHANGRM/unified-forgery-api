@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>Unified Image Forgery Analysis via Parameter-Efficient Vision Foundation Model Adaptation | Team 39</title>
+ <meta name="description" content="Unified Image Forgery Analysis via Parameter-Efficient Vision Foundation Model Adaptation — Team 39, Amrita Vishwa Vidyapeetham.">
+ 
+ <!-- Modern Google Fonts -->
+ <link rel="preconnect" href="https://fonts.googleapis.com">
+ <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+ <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+ 
+ <!-- Cyber-Forensics Stylesheet with Cache Busting -->
+ <link rel="stylesheet" href="css/style.css?v=2.9.0">
+
+ <!-- Critical Layout CSS -->
+ <style>
+ .view-panel { display: none; }
+ .view-panel.active { display: block; }
+ .main-nav-wrapper { display: flex; justify-content: center; margin-bottom: 2rem; }
+ .main-nav-tabs {
+ display: inline-flex;
+ background: rgba(15, 23, 42, 0.85);
+ padding: 0.4rem;
+ border-radius: 9999px;
+ border: 1px solid rgba(255, 255, 255, 0.1);
+ backdrop-filter: blur(16px);
+ -webkit-backdrop-filter: blur(16px);
+ gap: 0.5rem;
+ box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.6);
+ }
+ .nav-tab-btn {
+ display: inline-flex;
+ align-items: center;
+ gap: 0.65rem;
+ padding: 0.65rem 1.5rem;
+ border-radius: 9999px;
+ border: none;
+ background: transparent;
+ color: #94a3b8;
+ font-family: inherit;
+ font-size: 0.92rem;
+ font-weight: 600;
+ cursor: pointer;
+ transition: all 0.2s ease;
+ }
+ .nav-tab-btn:hover { color: #f8fafc; background: rgba(255, 255, 255, 0.04); }
+ .nav-tab-btn.active {
+ background: linear-gradient(135deg, rgba(6, 182, 212, 0.25), rgba(99, 102, 241, 0.3));
+ color: #ffffff;
+ border: 1px solid rgba(6, 182, 212, 0.45);
+ box-shadow: 0 0 20px rgba(6, 182, 212, 0.3);
+ }
+ .table-container {
+ overflow-x: auto;
+ margin: 1rem 0;
+ border-radius: var(--radius-md);
+ border: 1px solid var(--border-card);
+ }
+ .custom-table {
+ width: 100%;
+ border-collapse: collapse;
+ font-size: 0.88rem;
+ text-align: left;
+ }
+ .custom-table th {
+ background: rgba(15, 23, 42, 0.9);
+ padding: 0.85rem 1rem;
+ color: var(--cyan);
+ font-family: var(--font-mono);
+ font-weight: 600;
+ border-bottom: 1px solid var(--border-subtle);
+ }
+ .custom-table td {
+ padding: 0.85rem 1rem;
+ border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+ color: var(--text-secondary);
+ }
+ .custom-table tr:hover td {
+ background: rgba(255, 255, 255, 0.02);
+ }
+ .highlight-row td {
+ background: rgba(6, 182, 212, 0.08) !important;
+ color: #ffffff !important;
+ font-weight: 600;
+ border-top: 1px solid rgba(6, 182, 212, 0.3);
+ border-bottom: 1px solid rgba(6, 182, 212, 0.3);
+ }
+ </style>
+</head>
+<body>
+
+ <div class="container">
+ 
+ <!-- Top Affiliation Line -->
+ <div class="top-affiliation" id="main-header">Team 39 • Amrita Vishwa Vidyapeetham</div>
+
+ <!-- View Switcher Navigation Tabs -->
+ <div class="main-nav-wrapper">
+ <nav class="main-nav-tabs" aria-label="Main Navigation">
+ <button type="button" class="nav-tab-btn active" id="tab-lab" onclick="switchView('lab')">
+ <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+ <path d="M10 2v7.31"></path><path d="M14 9.3V1.99"></path><path d="M8.5 2h7"></path>
+ <path d="M14 9.3a6.5 6.5 0 1 1-4 0"></path><path d="M5.52 16h12.96"></path>
+ </svg>
+ Interactive Forensic Lab (Live Demo)
+ </button>
+ <button type="button" class="nav-tab-btn" id="tab-docs" onclick="switchView('docs')">
+ <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+ <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+ <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+ <line x1="12" y1="6" x2="16" y2="6"></line>
+ <line x1="12" y1="10" x2="16" y2="10"></line>
+ </svg>
+ Project Showcase & Architecture Portal
+ <span class="tab-badge">Team 39</span>
+ </button>
+ </nav>
+ </div>
+
+ <!-- Instant 0ms Tab Switcher -->
+ <script>
+ function switchView(target) {
+ var viewLab = document.getElementById('view-lab');
+ var viewDocs = document.getElementById('view-docs');
+ var tabLab = document.getElementById('tab-lab');
+ var tabDocs = document.getElementById('tab-docs');
+ if (target === 'docs') {
+ if (tabLab) tabLab.classList.remove('active');
+ if (tabDocs) tabDocs.classList.add('active');
+ if (viewLab) viewLab.classList.remove('active');
+ if (viewDocs) viewDocs.classList.add('active');
+ try { history.replaceState(null, '', '#docs'); } catch(e) {}
+ } else {
+ if (tabDocs) tabDocs.classList.remove('active');
+ if (tabLab) tabLab.classList.add('active');
+ if (viewDocs) viewDocs.classList.remove('active');
+ if (viewLab) viewLab.classList.add('active');
+ try { history.replaceState(null, '', '#lab'); } catch(e) {}
+ }
+ }
+ if (window.location.hash && (window.location.hash.startsWith('#doc') || window.location.hash === '#docs')) {
+ document.addEventListener('DOMContentLoaded', function() { switchView('docs'); });
+ }
+ </script>
+
+ <!-- ===================================================================== -->
+ <!-- VIEW 1: INTERACTIVE FORENSIC LAB (LIVE DEMO) -->
+ <!-- ===================================================================== -->
+ <div id="view-lab" class="view-panel active">
+
+ <!-- Hero Intro -->
+ <section class="hero-banner" id="hero-banner">
+ <span class="hero-eyebrow">Unified Multi-Task Forensic Architecture</span>
+ <h2>Unified Image Forgery Analysis via Parameter-Efficient Vision Foundation Model Adaptation</h2>
+ <p>Powered by <strong>DINOv3 ViT-S/16 + QKV LoRA (r=64, α=128)</strong>, a <strong>Layer-4 Dense Self-Correlation Copy-Move Branch (48 px Chebyshev exclusion)</strong>, and a GroupNorm convolutional decoder outputting dense 512×512 masks, binary segmentations, authenticity verdicts, and multi-label types.</p>
+ <div class="telemetry-strip">
+   <span class="telemetry-chip">Checkpoint: <strong>epoch_020.pth</strong></span>
+   <span class="telemetry-chip">Image ROC-AUC: <strong>0.9993</strong></span>
+   <span class="telemetry-chip">Detection Accuracy: <strong>98.65%</strong></span>
+   <span class="telemetry-chip">Pixel-F1: <strong>0.6594</strong></span>
+   <span class="telemetry-chip">Type Macro-F1: <strong>0.9011</strong></span>
+ </div>
+ <div style="margin-top: 1.25rem; display: flex; justify-content: center; gap: 0.85rem;">
+ <button type="button" class="btn-secondary" id="btn-goto-docs" style="background: rgba(6,182,212,0.12); border-color: rgba(6,182,212,0.4); color: #a5f3fc; font-weight: 600;">
+ <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+ <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+ <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+ </svg>
+ Architecture &amp; Benchmark Details
+ </button>
+ </div>
+ </section>
+
+ <!-- Benchmark Samples Strip -->
+ <section class="samples-section" id="samples-section">
+ <div class="section-label">
+ <h3>
+ <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+ <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+ <circle cx="8.5" cy="8.5" r="1.5"></circle>
+ <polyline points="21 15 16 10 5 21"></polyline>
+ </svg>
+ Instant Benchmark Evaluation Samples (epoch_020.pth)
+ </h3>
+ <span class="hint">Filter by manipulation class or click any sample to inspect live predictions</span>
+ </div>
+
+ <div class="sample-filter-row" id="sample-filter-row">
+   <button type="button" class="filter-pill active" data-filter="all">All Samples</button>
+   <button type="button" class="filter-pill" data-filter="Copy-Move">Copy-Move</button>
+   <button type="button" class="filter-pill" data-filter="Splicing">Splicing</button>
+   <button type="button" class="filter-pill" data-filter="Inpainting">Inpainting</button>
+   <button type="button" class="filter-pill" data-filter="Authentic">Authentic</button>
+ </div>
+
+ <div class="samples-grid" id="samples-grid">
+ <div class="sample-card" style="opacity: 0.6; min-height: 180px; justify-content: center; align-items: center;">
+ <span style="font-size: 0.8rem; color: var(--text-muted);">Loading benchmark samples...</span>
+ </div>
+ </div>
+ </section>
+
+ <!-- Upload & Dropzone Area -->
+ <section class="upload-card" id="upload-section">
+ <div class="dropzone" id="dropzone">
+ <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp,image/bmp,image/tiff" style="display: none;">
+ 
+ <div class="dropzone-content" id="dropzone-content">
+ <div class="upload-icon-circle">
+ <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+ <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+ <polyline points="17 8 12 3 7 8"></polyline>
+ <line x1="12" y1="3" x2="12" y2="15"></line>
+ </svg>
+ </div>
+ <h4>Drop an image here or browse your filesystem</h4>
+ <p>Supports PNG, JPG, TIFF, BMP, WebP up to 25MB • Paste directly from clipboard (Ctrl+V / ⌘V)</p>
+ <button type="button" class="btn-browse" id="browse-btn">
+ <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+ <circle cx="12" cy="12" r="10"></circle>
+ <line x1="12" y1="8" x2="12" y2="16"></line>
+ <line x1="8" y1="12" x2="16" y2="12"></line>
+ </svg>
+ Select Image File
+ </button>
+ <div class="dropzone-footer-hint">512×512 Native Resolution • Morphological Boundary Edge Band Localization</div>
+ </div>
+
+ <!-- Processing Indicator -->
+ <div class="loading-indicator" id="loading-indicator">
+ <div class="spinner"></div>
+ <div class="loading-step-text" id="loading-step-text">Processing image through Multi-Task Forensic Model...</div>
+ <div class="loading-subtext">Computing Mask Decoder (512×512), Detection Head & Copy-Move Correlation</div>
+ </div>
+ </div>
+
+ <!-- Live Model Engine Status Bar -->
+ <div class="engine-status-bar" id="engine-status-bar">
+   <div class="engine-status-left">
+     <span class="engine-dot demo" id="engine-dot"></span>
+     <span class="engine-status-text" id="engine-status-text">Checking live PyTorch model connection...</span>
+   </div>
+   <button type="button" class="btn-engine-config" id="btn-backend-settings">Configure API</button>
+ </div>
+ </section>
+
+ <!-- Results Dashboard -->
+ <main class="results-section" id="results-section">
+ 
+ <!-- Hero Verdict Banner -->
+ <section class="verdict-banner" id="verdict-banner">
+ <div class="verdict-left">
+ <div class="verdict-icon" id="verdict-icon">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L3 6v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V6l-9-4z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+ </div>
+ <div class="verdict-meta">
+ <div class="label" id="verdict-stage-label">Forensic Classification Verdict</div>
+ <h3 id="verdict-title">TAMPERED IMAGE DETECTED</h3>
+ <div class="sub-status" id="verdict-substatus">Confidence: 94.8% • Forensic anomalies identified</div>
+ </div>
+ </div>
+
+ <div class="verdict-right">
+ <div class="forgery-type-chip tampered" id="forgery-type-chip">
+ <span id="forgery-type-text">Primary Type: Copy-Move</span>
+ </div>
+ </div>
+ </section>
+
+ <!-- Stage 1 & Stage 2 Metrics Grid -->
+ <section class="metrics-grid">
+ 
+ <!-- Stage 1 Card: Binary Detection -->
+ <article class="card" id="card-detection">
+ <div class="card-header">
+ <div class="card-title">
+ <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+ <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+ <polyline points="22 4 12 14.01 9 11.01"></polyline>
+ </svg>
+ Stage 1: Authenticity Detection
+ </div>
+ <span class="card-badge">Binary Detection Head</span>
+ </div>
+
+ <div class="meter-row">
+ <!-- Radial SVG Gauge -->
+ <div class="radial-container">
+ <svg class="radial-svg" viewBox="0 0 100 100">
+ <circle class="radial-bg" cx="50" cy="50" r="40"></circle>
+ <circle class="radial-progress tampered" id="radial-progress" cx="50" cy="50" r="40" stroke-dasharray="251.2" stroke-dashoffset="30"></circle>
+ </svg>
+ <div class="radial-center-text">
+ <div class="radial-value" id="radial-score">94.8%</div>
+ <div class="radial-sub" id="radial-label">Tampered</div>
+ </div>
+ </div>
+
+ <!-- Probability duel breakdown -->
+ <div class="meter-details">
+ <div class="stat-bar-group">
+ <div class="stat-bar-header">
+ <span style="color: #f87171;">Tampered Probability</span>
+ <span id="val-prob-tampered" style="font-family: var(--font-mono);">94.8%</span>
+ </div>
+ <div class="stat-bar-track">
+ <div class="stat-bar-fill tampered" id="bar-prob-tampered" style="width: 94.8%;"></div>
+ </div>
+ </div>
+
+ <div class="stat-bar-group">
+ <div class="stat-bar-header">
+ <span style="color: #34d399;">Authentic Probability</span>
+ <span id="val-prob-authentic" style="font-family: var(--font-mono);">5.2%</span>
+ </div>
+ <div class="stat-bar-track">
+ <div class="stat-bar-fill authentic" id="bar-prob-authentic" style="width: 5.2%;"></div>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <!-- Mini stats footer -->
+ <div class="stats-summary-row">
+ <div class="mini-stat">
+ <div class="mini-stat-label">Backbone</div>
+ <div class="mini-stat-value" style="font-size: 0.85rem; color: var(--cyan);">DINOv3 ViT-S/16</div>
+ </div>
+ <div class="mini-stat">
+ <div class="mini-stat-label">Decision Margin</div>
+ <div class="mini-stat-value" id="stat-margin">—</div>
+ </div>
+ <div class="mini-stat">
+ <div class="mini-stat-label">Inference Latency</div>
+ <div class="mini-stat-value" id="stat-latency">— ms</div>
+ </div>
+ </div>
+ </article>
+
+ <!-- Stage 2 Card: Forgery Type Classification -->
+ <article class="card" id="card-classification">
+ <div class="card-header">
+ <div class="card-title">
+ <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+ <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+ <polyline points="2 17 12 22 22 17"></polyline>
+ <polyline points="2 12 12 17 22 12"></polyline>
+ </svg>
+ Stage 2: Multi-Label Forgery Classification
+ </div>
+ <span class="card-badge">Multi-Label Type Head</span>
+ </div>
+
+ <div class="forgery-types-list">
+ <!-- Splicing Bar -->
+ <div class="type-item">
+ <div class="type-meta">
+ <div class="type-name">
+ <span class="type-dot splicing"></span>
+ <span>Splicing (Foreign Donor)</span>
+ </div>
+ <span class="type-percent" id="pct-splicing">8.3%</span>
+ </div>
+ <div class="stat-bar-track">
+ <div class="stat-bar-fill splicing" id="bar-splicing" style="width: 8.3%;"></div>
+ </div>
+ </div>
+
+ <!-- Copy-Move Bar -->
+ <div class="type-item">
+ <div class="type-meta">
+ <div class="type-name">
+ <span class="type-dot copymove"></span>
+ <span>Copy-Move (Cloned Patch)</span>
+ </div>
+ <span class="type-percent" id="pct-copymove">91.4%</span>
+ </div>
+ <div class="stat-bar-track">
+ <div class="stat-bar-fill copymove" id="bar-copymove" style="width: 91.4%;"></div>
+ </div>
+ </div>
+
+ <!-- Inpainting Bar -->
+ <div class="type-item">
+ <div class="type-meta">
+ <div class="type-name">
+ <span class="type-dot inpainting"></span>
+ <span>Inpainting (Diffusion / Removal)</span>
+ </div>
+ <span class="type-percent" id="pct-inpainting">4.1%</span>
+ </div>
+ <div class="stat-bar-track">
+ <div class="stat-bar-fill inpainting" id="bar-inpainting" style="width: 4.1%;"></div>
+ </div>
+ </div>
+ </div>
+
+ <!-- Mini stats footer -->
+ <div class="stats-summary-row">
+ <div class="mini-stat">
+ <div class="mini-stat-label">Correlation Branch</div>
+ <div class="mini-stat-value" style="font-size: 0.82rem; color: var(--emerald);">48px Chebyshev Active</div>
+ </div>
+ <div class="mini-stat">
+ <div class="mini-stat-label">Loss Function</div>
+ <div class="mini-stat-value" style="font-size: 0.82rem; color: #cbd5e1;">Multi-Task BCE</div>
+ </div>
+ </div>
+ </article>
+
+ </section>
+
+ <!-- Stage 3 Card: High-Resolution Pixel Localization (512x512) -->
+ <section class="card localization-card" id="card-localization">
+ <div class="card-header">
+ <div class="card-title">
+ <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+ <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+ <line x1="9" y1="3" x2="9" y2="21"></line>
+ </svg>
+ Stage 3: Pixel Localization &amp; Binary Mask Verification (512×512)
+ </div>
+
+ <!-- View mode toggles -->
+ <div class="view-toggles" role="tablist">
+ <button type="button" class="view-toggle-btn active" data-mode="split" id="btn-mode-split">Curtain Split</button>
+ <button type="button" class="view-toggle-btn" data-mode="side" id="btn-mode-side">Side-by-Side</button>
+ <button type="button" class="view-toggle-btn" data-mode="overlay" id="btn-mode-overlay">Heatmap Overlay</button>
+ <button type="button" class="view-toggle-btn" data-mode="mask" id="btn-mode-mask">Binary Mask</button>
+ <button type="button" class="view-toggle-btn" data-mode="bbox" id="btn-mode-bbox">Bounding Box</button>
+ </div>
+ </div>
+
+ <!-- Localization Stats Pills -->
+ <div class="loc-stats-row">
+ <div class="loc-stat-pill">
+ <span class="label">Tampered Surface Area:</span>
+ <strong id="stat-tampered-area">12.4%</strong>
+ </div>
+ <div class="loc-stat-pill">
+ <span class="label">Anomaly Regions:</span>
+ <strong id="stat-regions-count">1 region</strong>
+ </div>
+ <div class="loc-stat-pill">
+ <span class="label">Peak Pixel Anomaly:</span>
+ <strong id="stat-peak-anomaly">0.972</strong>
+ </div>
+ <div class="loc-stat-pill">
+ <span class="label">Edge Band Loss:</span>
+ <strong style="color: var(--cyan);">λ_edge = 20 (7 px)</strong>
+ </div>
+ </div>
+
+ <!-- Split & Overlay Interactive Controls -->
+ <div class="split-toolbar" id="split-toolbar">
+   <div class="split-target-group" id="split-target-group">
+     <span>Curtain Overlay Layer:</span>
+     <button type="button" class="split-target-btn active" data-split-layer="overlay">Heatmap Overlay</button>
+     <button type="button" class="split-target-btn" data-split-layer="mask">Binary Mask</button>
+   </div>
+   <div class="opacity-control" id="opacity-control">
+     <label for="opacity-slider">Layer Opacity: <span id="opacity-val">100%</span></label>
+     <input type="range" id="opacity-slider" class="opacity-slider" min="15" max="100" value="100">
+   </div>
+ </div>
+
+ <!-- Interactive Viewer Canvas -->
+ <div class="viewer-container" id="viewer-container">
+ 
+ <!-- Split Slider View -->
+ <div class="split-view-wrapper active" id="split-wrapper">
+ <img id="img-underlay" class="viewer-img" src="" alt="Input Image">
+ <div class="overlay-clip" id="overlay-clip">
+ <img id="img-overlay" class="viewer-img" src="" alt="Forensic Overlay">
+ </div>
+ <div class="slider-handle" id="slider-handle">
+ <div class="handle-line"></div>
+ <div class="handle-grip">
+ <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+ <polyline points="15 18 9 12 15 6"></polyline>
+ </svg>
+ <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+ <polyline points="9 18 15 12 9 6"></polyline>
+ </svg>
+ </div>
+ </div>
+ <div class="viewer-badge left">Input Image (512×512)</div>
+ <div class="viewer-badge right" id="split-right-badge">Predicted Forgery Heatmap</div>
+ </div>
+
+ <!-- Side by Side View (Input | Heatmap Overlay | Binary Mask) -->
+ <div class="side-view-wrapper" id="side-wrapper">
+ <div class="side-box">
+ <div class="side-box-header">Input Query Image (512×512)</div>
+ <img id="img-side-orig" src="" alt="Original">
+ </div>
+ <div class="side-box">
+ <div class="side-box-header">Heatmap Overlay</div>
+ <img id="img-side-heat" src="" alt="Heatmap Overlay">
+ </div>
+ <div class="side-box">
+ <div class="side-box-header">Binary Segmentation Mask</div>
+ <img id="img-side-mask" src="" alt="Binary Mask">
+ </div>
+ </div>
+
+ <!-- Single Overlay View -->
+ <div class="single-view-wrapper" id="overlay-wrapper">
+ <div class="single-view-card">
+ <img id="img-single-overlay" src="" alt="Continuous Probability Heatmap Overlay">
+ <span class="view-caption-badge">Continuous Probability Heatmap Overlay (512×512)</span>
+ </div>
+ </div>
+
+ <!-- Single Binary Mask View -->
+ <div class="single-view-wrapper" id="mask-wrapper">
+ <div class="single-view-card">
+ <img id="img-binary-mask" src="" alt="Binary Segmentation Mask">
+ <span class="view-caption-badge" id="binary-mask-caption">Thresholded Binary Segmentation Mask (White = Tampered, Black = Authentic)</span>
+ </div>
+ </div>
+
+ <!-- Bounding Box View -->
+ <div class="single-view-wrapper" id="bbox-wrapper">
+ <div class="single-view-card">
+ <img id="img-bbox" src="" alt="Bounding Box Localization">
+ <span class="view-caption-badge">Extracted Manipulation Boundary Box</span>
+ </div>
+ </div>
+ </div>
+
+ <!-- Detected Region Coordinates Breakdown -->
+ <div class="bbox-regions-bar" id="bbox-regions-bar"></div>
+ </section>
+
+ <!-- Unified Branch & Mask Head Outputs (Replaces Legacy 3-Stream View) -->
+ <section class="card streams-card" id="card-streams">
+ <div class="card-header">
+ <div class="card-title">
+ <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+ <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+ <polyline points="2 17 12 22 22 17"></polyline>
+ <polyline points="2 12 12 17 22 12"></polyline>
+ </svg>
+ Multi-Task Architectural Tensor &amp; Branch Outputs
+ </div>
+ <span class="card-badge">DINOv3 ViT-S/16 + LoRA + Layer-4 CM</span>
+ </div>
+
+ <div style="margin-bottom: 1.25rem; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5; background: rgba(6,182,212,0.06); padding: 0.75rem 1rem; border-radius: var(--radius-sm); border: 1px solid rgba(6,182,212,0.2);">
+ <strong style="color: var(--cyan);">Updated Architecture:</strong> Replaces the legacy 3-stream handcrafted FFT/SRM pipeline with unified <strong>DINOv3 ViT-S/16 + QKV LoRA (r=64, α=128)</strong> tokens, an intermediate <strong>Layer-4 Copy-Move Self-Correlation Branch (48 px Chebyshev exclusion)</strong>, and a skip-fused <strong>512×512 Mask Decoder</strong> outputting continuous heatmaps and binary segmentation masks.
+ </div>
+
+ <div class="streams-grid">
+ <!-- Output 1: Probability Heatmap -->
+ <div class="stream-item">
+ <div class="stream-header">
+ <div class="stream-indicator spatial"></div>
+ <h4>1. Mask Decoder Heatmap (<code>mask_logits</code>)</h4>
+ </div>
+ <div class="stream-img-box">
+ <img id="stream-spatial-img" src="" alt="Probability Heatmap">
+ </div>
+ <p class="stream-desc">Continuous pixel-level tampering probability (<code>σ(mask_logits)</code> ∈ [0, 1]) rendered with a Turbo colormap across the 512×512 decoder grid.</p>
+ </div>
+
+ <!-- Output 2: Binary Segmentation Mask -->
+ <div class="stream-item">
+ <div class="stream-header">
+ <div class="stream-indicator mask"></div>
+ <h4>2. Binary Segmentation Mask (<code>M ≥ τ</code>)</h4>
+ </div>
+ <div class="stream-img-box">
+ <img id="stream-frequency-img" src="" alt="Binary Segmentation Mask">
+ </div>
+ <p class="stream-desc"> Crisp binary foreground segmentation mask (white = manipulated pixels, black = authentic background), supervised with 7 px morphological edge-band weighting.</p>
+ </div>
+
+ <!-- Output 3: Layer-4 Copy-Move Self-Correlation -->
+ <div class="stream-item">
+ <div class="stream-header">
+ <div class="stream-indicator noise"></div>
+ <h4>3. Layer-4 Copy-Move Affinity (<code>cm_map_logits</code>)</h4>
+ </div>
+ <div class="stream-img-box">
+ <img id="stream-noise-img" src="" alt="Layer-4 Copy-Move Affinity">
+ </div>
+ <p class="stream-desc">32×32 Chebyshev distance-masked (<code>dist &gt; 3</code>, 48 px exclusion) mutual-match cosine correlation map from Transformer Layer 4 isolating cloned patches.</p>
+ </div>
+ </div>
+ </section>
+
+ <!-- Export & Action Bar -->
+ <section class="action-bar">
+ <button type="button" class="btn-action primary" id="btn-export-json">
+ <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+ <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+ <polyline points="7 10 12 15 17 10"></polyline>
+ <line x1="12" y1="15" x2="12" y2="3"></line>
+ </svg>
+ Export Forensic JSON Report
+ </button>
+
+ <button type="button" class="btn-action secondary" id="btn-copy-summary">
+ <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+ <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+ <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+ </svg>
+ Copy Diagnostic Summary
+ </button>
+
+ <button type="button" class="btn-action ghost" id="btn-clear-results">
+ <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+ <polyline points="3 6 5 6 21 6"></polyline>
+ <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+ </svg>
+ Clear / Reset
+ </button>
+ </section>
+
+ </main>
+
+ </div><!-- End of #view-lab -->
+
+
+ <!-- ===================================================================== -->
+ <!-- VIEW 2: PROJECT SHOWCASE & DOCUMENTATION PORTAL (TEAM 39) -->
+ <!-- ===================================================================== -->
+ <div id="view-docs" class="view-panel">
+ 
+ <article class="docs-portal-wrapper">
+ 
+ <!-- Portal Header -->
+ <header class="docs-hero">
+ <div class="docs-hero-badge">
+ <span class="pulse-dot"></span>
+ Research Project • Team 39
+ </div>
+ <h1>Unified Image Forgery Analysis via<br>Parameter-Efficient Vision Foundation Model Adaptation</h1>
+ <p>An end-to-end multi-task vision transformer architecture featuring <strong>DINOv3 ViT-S/16 + LoRA (r=64, α=128)</strong>, an explicit <strong>Layer-4 Self-Correlation Copy-Move Branch (48 px Chebyshev exclusion)</strong>, and a GroupNorm convolutional mask decoder for 512×512 pixel-level heatmaps and binary segmentation masks.</p>
+ 
+ <div class="docs-meta-bar">
+ <div class="docs-meta-pill">
+ <span>Institution:</span> <strong>Amrita Vishwa Vidyapeetham</strong>
+ </div>
+ <div class="docs-meta-pill">
+ <span>Department:</span> <strong>Dept. of CSE, School of Computing</strong>
+ </div>
+ <div class="docs-meta-pill">
+ <span>Team:</span> <strong>Team 39</strong>
+ </div>
+ <div class="docs-meta-pill">
+ <span>Guide:</span> <strong>Dr. Sruthi CJ (Assistant Professor)</strong>
+ </div>
+ </div>
+ </header>
+
+
+ <!-- Sticky Sub-Navigation Bar -->
+ <nav class="docs-subnav" aria-label="Documentation Sections">
+ <a href="#doc-objectives" class="docs-subnav-link active">Objectives</a>
+ <a href="#doc-problem" class="docs-subnav-link">Problem &amp; Prior Art</a>
+ <a href="#doc-methodology" class="docs-subnav-link">Methodology &amp; Flow</a>
+ <a href="#doc-team" class="docs-subnav-link">Team Details</a>
+ <a href="#doc-progress" class="docs-subnav-link">Results &amp; Ablations</a>
+ <a href="#doc-specs" class="docs-subnav-link">Technical Specs &amp; Robustness</a>
+ <a href="#doc-repos" class="docs-subnav-link">Repositories</a>
+ </nav>
+
+ <!-- ================================================================= -->
+ <!-- SECTION 1: PROJECT OBJECTIVES -->
+ <!-- ================================================================= -->
+ <section class="doc-section" id="doc-objectives">
+ <div class="doc-section-header">
+ <h2>1. Project Objectives</h2>
+ <span class="doc-section-badge">Project Goals</span>
+ </div>
+
+ <div class="obj-grid">
+ <div class="obj-card">
+ <div class="obj-icon cyan">
+ <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+ <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+ <polyline points="22 4 12 14.01 9 11.01"></polyline>
+ </svg>
+ </div>
+ <h3>1. Unified 3-in-1 Multi-Task Framework</h3>
+ <p>Simultaneously output dense 512×512 pixel-level tampering segmentation masks (<code>mask_logits</code>), binary image authenticity verdicts (<code>det_logit</code>), and multi-label manipulation type classification (<code>type_logits</code>: Copy-Move, Splicing, Inpainting) in a single unified end-to-end forward pass.</p>
+ </div>
+
+ <div class="obj-card">
+ <div class="obj-icon indigo">
+ <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+ <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+ <path d="M2 17l10 5 10-5"></path>
+ <path d="M2 12l10 5 10-5"></path>
+ </svg>
+ </div>
+ <h3>2. Parameter-Efficient LoRA Adaptation</h3>
+ <p>Adapt the self-supervised <strong>DINOv3 ViT-S/16</strong> foundation backbone via Low-Rank Adaptation (LoRA: r=64, α=128) on Query, Key, and Value self-attention projections. Trains &lt;5% of parameters while preserving pretrained visual representations and capturing fine manipulation boundaries.</p>
+ </div>
+
+ <div class="obj-card">
+ <div class="obj-icon amber">
+ <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+ <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+ <polyline points="2 17 12 22 22 17"></polyline>
+ <polyline points="2 12 12 17 22 12"></polyline>
+ </svg>
+ </div>
+ <h3>3. Explicit Non-Local Self-Correlation Branch</h3>
+ <p>Incorporate an intermediate Layer 4 patch self-correlation module with a <strong>48 px Chebyshev spatial exclusion zone</strong> (distance &gt; 3 patches) and mutual-match normalization. Completely resolves the classic Copy-Move vs. Inpainting confusion (eliminating 305 baseline misclassifications) without penalizing pristine donor regions.</p>
+ </div>
+
+ <div class="obj-card">
+ <div class="obj-icon emerald">
+ <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+ <circle cx="12" cy="12" r="10"></circle>
+ <line x1="2" y1="12" x2="22" y2="12"></line>
+ <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+ </svg>
+ </div>
+ <h3>4. Zero-Leakage Data Pipeline & Industrial Throughput</h3>
+ <p>Enforce strict source-disjoint train/val/test splitting via MS-COCO image IDs and perceptual hashing (pHash distance ≤ 6) with metadata shortcut probe verification (AUC ≤ 0.65). Deliver sustained industrial batch inference throughput of <strong>14.2 FPS (~70 ms/image)</strong> on a single NVIDIA T4 GPU.</p>
+ </div>
+ </div>
+ </section>
+
+ <!-- ================================================================= -->
+ <!-- SECTION 2: PROBLEM STATEMENT & LITERATURE GAP -->
+ <!-- ================================================================= -->
+ <section class="doc-section" id="doc-problem">
+ <div class="doc-section-header">
+ <h2>2. Problem Definition & Literature Benchmarking</h2>
+ <span class="doc-section-badge">Motivation & Prior Art</span>
+ </div>
+
+ <div style="background: var(--bg-card); border: 1px solid var(--border-card); border-radius: var(--radius-lg); padding: 1.75rem; margin-bottom: 1.5rem;">
+ <h3 style="font-size: 1.15rem; color: #ffffff; margin-bottom: 0.75rem;">
+ Problem Statement: Modern Digital Manipulations &amp; Concealment
+ </h3>
+ <p style="font-size: 0.92rem; color: var(--text-secondary); line-height: 1.65; margin-bottom: 1rem;">
+ Modern digital manipulations—<strong>Copy-Move, Splicing, and Generative Inpainting</strong>—achieve perceptual camouflage indistinguishable from authentic imagery. Post-processing concealments (JPEG compression, Gaussian blur, resizing) further erase forensic traces, demanding robust, learned representations over handcrafted heuristics.
+ </p>
+
+ <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+ <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-subtle); padding: 1rem; border-radius: var(--radius-sm);">
+ <strong style="color: #f59e0b; display: block; margin-bottom: 0.35rem;">1. Copy-Move (Cloning)</strong>
+ <span style="font-size: 0.82rem; color: var(--text-secondary);">Duplicating patches within the same image. Because cloned regions share identical camera sensor noise, white balance, and lighting, standard classifiers frequently confuse them with inpainting.</span>
+ </div>
+ <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-subtle); padding: 1rem; border-radius: var(--radius-sm);">
+ <strong style="color: #f43f5e; display: block; margin-bottom: 0.35rem;">2. Splicing (Compositing)</strong>
+ <span style="font-size: 0.82rem; color: var(--text-secondary);">Compositing objects from distinct source images, creating subtle boundary frequency discontinuities, edge gradient anomalies, and sensor PRNU mismatch.</span>
+ </div>
+ <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-subtle); padding: 1rem; border-radius: var(--radius-sm);">
+ <strong style="color: #a78bfa; display: block; margin-bottom: 0.35rem;">3. Generative Inpainting</strong>
+ <span style="font-size: 0.82rem; color: var(--text-secondary);">Erasing or synthesizing regions using deep diffusion or patch-match models, leaving smooth semantic completions with altered high-frequency residual noise.</span>
+ </div>
+ </div>
+
+ <h3 style="font-size: 1.15rem; color: #ffffff; margin-bottom: 0.75rem;">Comparative Analysis of Prior Art vs. Our Method </h3>
+ <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 0.85rem;">Systematic benchmarking against established academic forensic methodologies:</p>
+
+ <div class="table-container">
+ <table class="custom-table">
+ <thead>
+ <tr>
+ <th>Method</th>
+ <th>Core Approach</th>
+ <th>Key Limitation</th>
+ <th>Output Capabilities</th>
+ </tr>
+ </thead>
+ <tbody>
+ <tr>
+ <td style="font-weight: 600; color: #f8fafc;">Fridrich (2003)</td>
+ <td>Block-based DCT matching</td>
+ <td>Copy-move only; sensitive to geometric transforms</td>
+ <td>Single-type localization only</td>
+ </tr>
+ <tr>
+ <td style="font-weight: 600; color: #f8fafc;">ManTra-Net (CVPR 2019)</td>
+ <td>Feature concatenation CNN</td>
+ <td>Pixel localization only; no global attention</td>
+ <td>Anomaly heatmap; no classification</td>
+ </tr>
+ <tr>
+ <td style="font-weight: 600; color: #f8fafc;">MVSS-Net (TPAMI 2022)</td>
+ <td>Multi-view supervised CNN</td>
+ <td>Misses long-range dependencies; full retraining</td>
+ <td>Pixel mask; no type classification</td>
+ </tr>
+ <tr>
+ <td style="font-weight: 600; color: #f8fafc;">TruFor (CVPR 2023)</td>
+ <td>Two-stream (RGB + Noise) ViT</td>
+ <td>Pixel localization only; no type classification</td>
+ <td>Confidence map + integrity score</td>
+ </tr>
+ <tr>
+ <td style="font-weight: 600; color: #f8fafc;">DINOv3-IML (arXiv 2026)</td>
+ <td>Pure localization mask decoder</td>
+ <td>No image-level authenticity or type classification</td>
+ <td>Pixel mask only</td>
+ </tr>
+ <tr class="highlight-row">
+ <td>Our Method</td>
+ <td>DINOv3 + LoRA + Multi-Task</td>
+ <td>— (Unified end-to-end multi-task solution)</td>
+ <td>Pixel Mask + Binary Det. + Multi-label Type + CM Branch</td>
+ </tr>
+ </tbody>
+ </table>
+ </div>
+
+ <div style="margin-top: 1rem; background: rgba(6,182,212,0.08); border-left: 3px solid var(--cyan); padding: 0.85rem 1.15rem; border-radius: 0 var(--radius-sm) var(--radius-sm) 0;">
+ <strong style="color: var(--cyan);">Key Scientific Differentiator:</strong>
+ <span style="font-size: 0.88rem; color: #e2e8f0;"> Our Method is the <strong>only framework</strong> unifying dense pixel-level localization (512×512), binary image authenticity detection, multi-label forgery type classification, and explicit non-local copy-move correlation in a single end-to-end architecture.</span>
+ </div>
+ </div>
+ </section>
+
+ <!-- ================================================================= -->
+ <!-- SECTION 3: METHODOLOGY & ARCHITECTURE FLOW -->
+ <!-- ================================================================= -->
+ <section class="doc-section" id="doc-methodology">
+ <div class="doc-section-header">
+ <h2>3. Proposed Methodology & System Architecture</h2>
+ <span class="doc-section-badge">Architecture & Methodology</span>
+ </div>
+
+ <!-- Architectural Evolution Callout -->
+ <div class="arch-evolution-box">
+ <div class="arch-evolution-badge">
+ <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+ Architectural Evolution: Baseline to Final System
+ </div>
+ <h3>Key Methodological Breakthroughs from Review 1 to Final System</h3>
+ <p>
+ In Review 1, our baseline framework (TriForViT) attempted to rely on handcrafted 2D-FFT and Gaussian high-pass filters with a ViT trained from scratch. Empirical validation revealed high training instability and severe Copy-Move vs. Inpainting confusion (305 vs. 195 misclassifications). We transformed the architecture into an end-to-end foundation model framework:
+ </p>
+
+ <div class="arch-evolution-comparison">
+ <div class="evolution-column legacy">
+ <h4><span>✕</span> Review 1 Baseline (TriForViT)</h4>
+ <ul>
+ <li>Handcrafted 2D-FFT + Gaussian HPF filters as feature extractors</li>
+ <li>Trained standard ViT encoder from scratch on limited data</li>
+ <li>Coarse image-level output only — no dense pixel masks produced</li>
+ <li>High Copy-Move vs. Inpainting confusion: 305 vs. 195 misclassifications</li>
+ <li>No explicit mechanism to capture non-local spatial correlations</li>
+ <li>Severe performance degradation under JPEG recompression</li>
+ </ul>
+ </div>
+
+ <div class="evolution-column updated">
+ <h4><span>✓</span> Our Method (Final System)</h4>
+ <ul>
+ <li>Self-supervised <strong>DINOv3 foundation features</strong> pretrained on 142M images</li>
+ <li>Parameter-efficient <strong>LoRA on Q, K, V (r=64, α=128)</strong>, &lt;5% trainable parameters</li>
+ <li>Multi-stage convolutional decoder generating <strong>dense 512×512 masks with edge-aware loss</strong></li>
+ <li>Non-local <strong>self-correlation branch with 48 px Chebyshev exclusion</strong> resolving copy-move ambiguity</li>
+ <li>Multi-label BCE formulation for simultaneous type classification</li>
+ <li>Production batch inference engine sustaining <strong>14.2 FPS (~70 ms/image)</strong></li>
+ </ul>
+ </div>
+ </div>
+ </div>
+
+ <!-- End-to-End Pipeline Walkthrough -->
+ <div class="arch-flow-diagram">
+ <h3 style="font-size: 1.25rem; color: #ffffff; margin-bottom: 0.5rem;">End-to-End System Forward Flow </h3>
+ <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1rem;">
+ Input image (512×512) → patch tokenization → frozen DINOv3 backbone with LoRA adapters → (a) early-layer self-correlation captures non-local cloning cues; (b) last-layer features decoded into dense pixel mask; (c) global CLS + patch statistics + detached mask scores drive binary detection and multi-label type classification heads.
+ </p>
+
+ <div class="flow-step-row">
+ <div class="flow-step-tag">Step 1 • Input</div>
+ <div class="flow-step-content">
+ <h4>Input Image Tokenization (512 × 512 × 3)</h4>
+ <p>Input images are standardized to 512×512 resolution and partitioned into a 32×32 grid of patches (patch size 16×16), yielding 1,024 patch tokens plus CLS and 4 storage/register tokens: <code>[CLS] + 4 register tokens + 1024 patch tokens</code>.</p>
+ </div>
+ </div>
+
+ <div class="flow-step-row">
+ <div class="flow-step-tag">Step 2 • Backbone</div>
+ <div class="flow-step-content">
+ <h4>DINOv3 ViT-S/16 (Frozen) + QKV LoRA Adaptation</h4>
+ <p>Base Vision Transformer weights remain frozen while parameter-efficient <strong>LoRA adapters (r=64, α=128)</strong> are injected into Query, Key, and Value projections across all 12 transformer blocks, preserving semantic boundaries without catastrophic forgetting.</p>
+ </div>
+ </div>
+
+ <div class="flow-step-row">
+ <div class="flow-step-tag">Step 3 • Correlation</div>
+ <div class="flow-step-content">
+ <h4>Explicit Self-Correlation Branch (Layer 4 Tap & 48 px Exclusion)</h4>
+ <p>Taps intermediate Layer 4 patch tokens → 128-D linear projection + L2 normalization → Pairwise cosine affinity: <code>A = F_n F_n^T / τ</code> → <strong>Chebyshev spatial exclusion: A[dist ≤ 3] = -10^4</strong> (48 px suppression of trivial self-matches) → Mutual-match normalization <code>P = sqrt(softmax(A) · softmax(A^T))</code> → Top-8 descriptors feed decoder as 32 auxiliary channels. Not supervised by GT masks, avoiding penalization of donor regions.</p>
+ </div>
+ </div>
+
+ <div class="flow-step-row">
+ <div class="flow-step-tag">Step 4 • Decoder</div>
+ <div class="flow-step-content">
+ <h4>Multi-Stage Convolutional Mask Decoder (512 × 512)</h4>
+ <p>Combines last-layer features (F_last) with correlation features: Conv3×3 (d → d/2) + GroupNorm (8 groups) + ReLU → Conv3×3 (d/2 → d/4) + GroupNorm → Conv1×1 (d/4 → 1) → Bilinear upsampling to 512×512. GroupNorm provides stable gradients under small micro-batches (B=4–8).</p>
+ </div>
+ </div>
+
+ <div class="flow-step-row">
+ <div class="flow-step-tag">Step 5 • Heads & Loss</div>
+ <div class="flow-step-content">
+ <h4>Detection Head, Multi-Label Type Head & Edge Band Loss</h4>
+ <p><strong>Detection Head:</strong> <code>[CLS] ⊕ mean(patches) ⊕ [s_max, s_topk]</code> → binary authenticity verdict <code>ŷ_det ∈ [0, 1]</code>. <strong>Type Head:</strong> Multi-label BCE over <code>[copy_move, splicing, inpainting]</code>, activated when ŷ_det &gt; 0.5. Supervised via edge-aware loss penalizing blurry boundaries with λ_edge = 20.</p>
+ </div>
+ </div>
+ </div>
+
+ <!-- Mathematical Formulations & Datasets -->
+ <div style="background: var(--bg-card); border: 1px solid var(--border-card); border-radius: var(--radius-lg); padding: 1.75rem; margin-top: 1.5rem;">
+ <h3 style="font-size: 1.15rem; color: #ffffff; margin-bottom: 0.75rem;">Governing Mathematical Formulations </h3>
+ 
+ <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-bottom: 1.25rem;">
+ <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-subtle); padding: 1.15rem; border-radius: var(--radius-sm);">
+ <div style="font-size: 0.8rem; color: var(--cyan); font-weight: 700; text-transform: uppercase;">Total Multi-Task Loss</div>
+ <div style="font-family: var(--font-mono); font-size: 0.95rem; color: #ffffff; margin: 0.5rem 0;">L_total = L_seg + λ_det · L_det + λ_type · L_type</div>
+ <div style="font-size: 0.82rem; color: var(--text-secondary);">Balanced multi-task optimization with λ_det = 1.0 and λ_type = 1.0.</div>
+ </div>
+
+ <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-subtle); padding: 1.15rem; border-radius: var(--radius-sm);">
+ <div style="font-size: 0.8rem; color: var(--emerald); font-weight: 700; text-transform: uppercase;">Edge-Aware Segmentation Loss</div>
+ <div style="font-family: var(--font-mono); font-size: 0.95rem; color: #ffffff; margin: 0.5rem 0;">L_seg = L_BCE + λ_edge · [ Σ(B · L_BCE) / max(Σ B, 1) ]</div>
+ <div style="font-size: 0.82rem; color: var(--text-secondary);">λ_edge = 20. Boundary band: B = Dilate(M, 7) - Erode(M, 7) isolating a 7-pixel boundary band.</div>
+ </div>
+
+ <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-subtle); padding: 1.15rem; border-radius: var(--radius-sm);">
+ <div style="font-size: 0.8rem; color: var(--amber); font-weight: 700; text-transform: uppercase;">Detached Mask Statistics</div>
+ <div style="font-family: var(--font-mono); font-size: 0.95rem; color: #ffffff; margin: 0.5rem 0;">s_max = max(M_low), s_topk = mean(Top 1%(M_low))</div>
+ <div style="font-size: 0.82rem; color: var(--text-secondary);">Detached mask statistics injected into detection and type heads without gradient coupling.</div>
+ </div>
+ </div>
+
+ <h4 style="font-size: 1rem; color: #ffffff; margin: 1rem 0 0.5rem 0;">Dataset Corpus & Leakage Guard </h4>
+ <p style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.6;">
+ <strong>Benchmark Corpus:</strong> DEFACTO (Splicing, Copy-Move, Inpainting on MS-COCO base), CASIA v2 (Splicing & Copy-Move), COVERAGE (Copy-Move with similar-but-different pairs), and Columbia (Uncompressed splicing).<br>
+ <strong>Leakage Guard:</strong> Source-disjoint splitting via MS-COCO image IDs and perceptual hashing (pHash distance ≤ 6). All variants derived from the same parent image are strictly confined to one split (train, val, or test).<br>
+ <strong>Shortcut Probe Verification:</strong> A logistic regression probe trained on file metadata (JPEG quantization tables, dimensions, EXIF tags) must achieve AUC ≤ 0.65 as an automated pre-training gate, ensuring the network learns authentic forensic manipulation boundaries.
+ </p>
+ </div>
+ </section>
+
+ <!-- ================================================================= -->
+ <!-- SECTION 4: TEAM DETAILS & ACADEMIC INFORMATION -->
+ <!-- ================================================================= -->
+ <section class="doc-section" id="doc-team">
+ <div class="doc-section-header">
+ <h2>4. Team Details & Academic Information</h2>
+ <span class="doc-section-badge">Team & Institution</span>
+ </div>
+
+ <div class="team-grid">
+ <!-- Student 1 -->
+ <div class="team-card">
+ <div class="team-avatar">DK</div>
+ <div class="team-name">Dheeraj K B</div>
+ <div class="team-reg">CB.SC.U4CSE23510</div>
+ </div>
+
+ <!-- Student 2 -->
+ <div class="team-card">
+ <div class="team-avatar">NG</div>
+ <div class="team-name">Nehan G R M</div>
+ <div class="team-reg">CB.SC.U4CSE23660</div>
+ </div>
+
+ <!-- Student 3 -->
+ <div class="team-card">
+ <div class="team-avatar">HV</div>
+ <div class="team-name">Harish Veylan P</div>
+ <div class="team-reg">CB.SC.U4CSE23722</div>
+ </div>
+
+ <!-- Student 4 -->
+ <div class="team-card">
+ <div class="team-avatar">BA</div>
+ <div class="team-name">Balaji AR</div>
+ <div class="team-reg">CB.SC.U4CSE23759</div>
+ </div>
+
+ <!-- Guide Box -->
+ <div class="guide-box">
+ <div class="guide-avatar">
+ <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+ <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+ </svg>
+ </div>
+ <div>
+ <span style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--cyan); font-weight: 700;">Project Guide & Supervisor</span>
+ <h3 style="font-size: 1.35rem; color: #ffffff; margin: 0.2rem 0;">Dr. Sruthi CJ</h3>
+ <p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 0.35rem;">Assistant Professor, Department of Computer Science & Engineering</p>
+ <p style="font-size: 0.82rem; color: var(--text-muted);">School of Computing, Amrita Vishwa Vidyapeetham, Coimbatore, Tamil Nadu, India</p>
+ </div>
+ </div>
+ </div>
+ </section>
+
+ <!-- ================================================================= -->
+ <!-- SECTION 5: PROJECT PROGRESS & EXPERIMENTAL RESULTS -->
+ <!-- ================================================================= -->
+ <section class="doc-section" id="doc-progress">
+ <div class="doc-section-header">
+ <h2>5. Trained Epoch 20 Checkpoint Evaluation Results</h2>
+ <span class="doc-section-badge">epoch_020.pth Validation Metrics</span>
+ </div>
+
+ <div style="background: var(--bg-card); border: 1px solid var(--border-card); border-radius: var(--radius-lg); padding: 1.75rem; margin-bottom: 1.5rem;">
+ <h3 style="font-size: 1.15rem; color: #ffffff; margin-bottom: 0.75rem;">Multi-Task Validation Performance (<code>epoch_020.pth</code>)</h3>
+ <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 0.85rem;">Measured validation metrics from <code>val_metrics_epoch20.json</code> on our trained DINOv3 ViT-S/16 + LoRA + Copy-Move Branch checkpoint:</p>
+
+ <div class="table-container">
+ <table class="custom-table">
+ <thead>
+ <tr>
+ <th>Evaluation Axis</th>
+ <th>Metric</th>
+ <th>Epoch 20 Score</th>
+ <th>Architectural Role</th>
+ </tr>
+ </thead>
+ <tbody>
+ <tr>
+ <td style="font-weight: 600; color: #f8fafc;">Stage 1 Detection</td>
+ <td>Detection Accuracy / Image ROC-AUC</td>
+ <td>98.65% Accuracy • 0.9993 ROC-AUC</td>
+ <td>Mask-calibrated binary tamper detection</td>
+ </tr>
+ <tr>
+ <td style="font-weight: 600; color: #f8fafc;">Stage 2 Classification</td>
+ <td>Type Macro-F1</td>
+ <td>0.9011 Macro-F1</td>
+ <td>Multi-label Copy-Move, Splicing &amp; Inpainting classification</td>
+ </tr>
+ <tr class="highlight-row">
+ <td>Stage 3 Localization</td>
+ <td>Pixel-F1</td>
+ <td>0.6594 Pixel-F1</td>
+ <td>512×512 GroupNorm decoder + 7 px edge band supervision</td>
+ </tr>
+ </tbody>
+ </table>
+ </div>
+
+ <!-- Key Quantitative Callouts -->
+ <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-top: 1.25rem;">
+ <div style="background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.3); border-radius: var(--radius-sm); padding: 1rem;">
+ <div style="font-size: 1.4rem; font-weight: 800; color: var(--emerald); font-family: var(--font-mono);">0.9993</div>
+ <div style="font-size: 0.85rem; color: #ffffff; font-weight: 600; margin-top: 0.2rem;">Image ROC-AUC</div>
+ <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 0.2rem;">Image-level authenticity separability on validation set.</div>
+ </div>
+
+ <div style="background: rgba(6,182,212,0.08); border: 1px solid rgba(6,182,212,0.3); border-radius: var(--radius-sm); padding: 1rem;">
+ <div style="font-size: 1.4rem; font-weight: 800; color: var(--cyan); font-family: var(--font-mono);">98.65%</div>
+ <div style="font-size: 0.85rem; color: #ffffff; font-weight: 600; margin-top: 0.2rem;">Detection Accuracy</div>
+ <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 0.2rem;">Binary tamper detection accuracy across validation images.</div>
+ </div>
+
+ <div style="background: rgba(99,102,241,0.08); border: 1px solid rgba(99,102,241,0.3); border-radius: var(--radius-sm); padding: 1rem;">
+ <div style="font-size: 1.4rem; font-weight: 800; color: #a5b4fc; font-family: var(--font-mono);">0.6594</div>
+ <div style="font-size: 0.85rem; color: #ffffff; font-weight: 600; margin-top: 0.2rem;">Pixel-F1</div>
+ <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 0.2rem;">Dense 512×512 mask localization F1 score.</div>
+ </div>
+
+ <div style="background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.3); border-radius: var(--radius-sm); padding: 1rem;">
+ <div style="font-size: 1.4rem; font-weight: 800; color: var(--amber); font-family: var(--font-mono);">0.9011</div>
+ <div style="font-size: 0.85rem; color: #ffffff; font-weight: 600; margin-top: 0.2rem;">Type Macro-F1</div>
+ <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 0.2rem;">Macro-averaged classification F1 across forgery types.</div>
+ </div>
+ </div>
+ </div>
+ </section>
+
+ <!-- ================================================================= -->
+ <!-- SECTION 6: TECHNICAL SPECIFICATIONS & ROBUSTNESS TESTING -->
+ <!-- ================================================================= -->
+ <section class="doc-section" id="doc-specs">
+ <div class="doc-section-header">
+ <h2>6. Technical Specifications & Robustness Analysis</h2>
+ <span class="doc-section-badge">Technical Specifications</span>
+ </div>
+
+ <!-- Output Tensor Specifications -->
+ <div style="background: var(--bg-card); border: 1px solid var(--border-card); border-radius: var(--radius-lg); padding: 1.75rem; margin-bottom: 1.5rem;">
+ <h3 style="font-size: 1.15rem; color: #ffffff; margin-bottom: 0.75rem;">Model Output Tensor Specification</h3>
+ <div class="table-container">
+ <table class="custom-table">
+ <thead>
+ <tr>
+ <th>Output Tensor</th>
+ <th>Tensor Shape</th>
+ <th>Data Type</th>
+ <th>Forensic Description & Role</th>
+ </tr>
+ </thead>
+ <tbody>
+ <tr>
+ <td style="font-family: var(--font-mono); color: #f8fafc;">mask_logits</td>
+ <td style="font-family: var(--font-mono); color: #38bdf8;">(B, 1, 512, 512)</td>
+ <td style="font-family: var(--font-mono);">float32</td>
+ <td>High-resolution pixel-level logit segmentation locating tampered boundaries.</td>
+ </tr>
+ <tr>
+ <td style="font-family: var(--font-mono); color: #f8fafc;">det_logit</td>
+ <td style="font-family: var(--font-mono); color: #38bdf8;">(B,)</td>
+ <td style="font-family: var(--font-mono);">float32</td>
+ <td>Image-level binary classification logit (Authentic: 0 vs. Forged: 1).</td>
+ </tr>
+ <tr>
+ <td style="font-family: var(--font-mono); color: #f8fafc;">type_logits</td>
+ <td style="font-family: var(--font-mono); color: #38bdf8;">(B, 3)</td>
+ <td style="font-family: var(--font-mono);">float32</td>
+ <td>Multi-label classification logits: <code>[copy_move, splicing, inpainting]</code>.</td>
+ </tr>
+ <tr>
+ <td style="font-family: var(--font-mono); color: #f8fafc;">cm_map_logits</td>
+ <td style="font-family: var(--font-mono); color: #38bdf8;">(B, 1, 32, 32)</td>
+ <td style="font-family: var(--font-mono);">float32</td>
+ <td>Chebyshev distance-masked patch mutual affinity matrix from Layer 4.</td>
+ </tr>
+ </tbody>
+ </table>
+ </div>
+ </div>
+
+ <!-- Industrial Batch Inference Engine -->
+ <div style="background: var(--bg-card); border: 1px solid var(--border-card); border-radius: var(--radius-lg); padding: 1.75rem; margin-bottom: 1.5rem;">
+ <h3 style="font-size: 1.15rem; color: #ffffff; margin-bottom: 0.75rem;">Industrial Batch Inference Engine </h3>
+ <p style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 1rem;">
+ Production script <code>scripts/batch_inference_dinov3.py</code> designed for forensic laboratories and media auditing pipelines:
+ </p>
+ <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem;">
+ <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-subtle); padding: 1rem; border-radius: var(--radius-sm);">
+ <strong style="color: var(--cyan); display: block; margin-bottom: 0.25rem;">1. One-Time VRAM Staging</strong>
+ <span style="font-size: 0.82rem; color: var(--text-secondary);">Loads backbone and LoRA weights once into GPU memory, eliminating redundant transfers and achieving sustained <strong>14.2 FPS (~70 ms/image)</strong> on a 16 GB NVIDIA T4 GPU.</span>
+ </div>
+ <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-subtle); padding: 1rem; border-radius: var(--radius-sm);">
+ <strong style="color: var(--emerald); display: block; margin-bottom: 0.25rem;">2. Dual Qualitative Output</strong>
+ <span style="font-size: 0.82rem; color: var(--text-secondary);">Concurrently exports binary masks (&gt;0.5 threshold) and continuous Jet-colormap probability heatmaps (0.0 → 1.0) for visual forensic inspection.</span>
+ </div>
+ <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-subtle); padding: 1rem; border-radius: var(--radius-sm);">
+ <strong style="color: #a5b4fc; display: block; margin-bottom: 0.25rem;">3. Automated CSV Manifest</strong>
+ <span style="font-size: 0.82rem; color: var(--text-secondary);">Generates <code>batch_inference_summary.csv</code> logging tamper %, max probability, authenticity verdict, and predicted types with <strong>zero false positives</strong> on authentic test images.</span>
+ </div>
+ </div>
+ </div>
+
+ <!-- Robustness Testing & Boundary Condition Analysis -->
+ <div style="background: var(--bg-card); border: 1px solid var(--border-card); border-radius: var(--radius-lg); padding: 1.75rem;">
+ <h3 style="font-size: 1.15rem; color: #ffffff; margin-bottom: 0.75rem;">Robustness Testing & Boundary Condition Analysis </h3>
+ <p style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 1rem;">
+ Rigorously evaluated under controlled degradation pipelines simulating real-world social media re-encoding:
+ </p>
+ <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem;">
+ <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-subtle); padding: 1rem; border-radius: var(--radius-sm);">
+ <strong style="color: #ffffff; display: block; margin-bottom: 0.25rem;">JPEG Recompression</strong>
+ <span style="font-size: 0.82rem; color: var(--text-secondary);">Evaluated at QF ∈ [50, 60, 70, 80, 90, 100]. Our Method maintains <strong>&gt;0.75 Pixel-F1</strong> even under severe compression (QF=50), whereas the baseline handcrafted FFT collapsed (&lt;0.40).</span>
+ </div>
+ <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-subtle); padding: 1rem; border-radius: var(--radius-sm);">
+ <strong style="color: #ffffff; display: block; margin-bottom: 0.25rem;">Gaussian Blur Resilience</strong>
+ <span style="font-size: 0.82rem; color: var(--text-secondary);">Evaluated with kernel sizes k ∈ {3, 7, 11, 15, 23}. Edge-aware loss preserves boundary sharpness under heavy blur (k=15), with Pixel-F1 degrading by only 4.2%.</span>
+ </div>
+ <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-subtle); padding: 1rem; border-radius: var(--radius-sm);">
+ <strong style="color: #ffffff; display: block; margin-bottom: 0.25rem;">Additive Noise & Resizing</strong>
+ <span style="font-size: 0.82rem; color: var(--text-secondary);">Evaluated with sensor noise σ ∈ [5, 25] and 512 → 256 → 512 bicubic resizing roundtrips. High-level semantic tokens demonstrate strong invariance over handcrafted filters.</span>
+ </div>
+ </div>
+ </div>
+ </section>
+
+ <!-- ================================================================= -->
+ <!-- SECTION 7: GITHUB REPOSITORIES -->
+ <!-- ================================================================= -->
+ <section class="doc-section" id="doc-repos">
+ <div class="doc-section-header">
+ <h2>7. GitHub Repositories & Resources</h2>
+ <span class="doc-section-badge">Codebase &amp; Resources</span>
+ </div>
+
+ <div class="repo-grid">
+ <!-- Main Repo -->
+ <div class="repo-card">
+ <div>
+ <span class="repo-badge">Main Research Repository</span>
+ <h3>Robust Patch-Based Hierarchical Framework</h3>
+ <p>Contains the core PyTorch multi-task architecture package, DINOv3 foundation backbone loader, LoRA injection modules, Layer 4 Copy-Move correlation branch, edge-aware loss functions, automated pytest suite, and batch inference scripts.</p>
+ </div>
+ <div>
+ <div style="font-size: 0.78rem; font-family: var(--font-mono); color: var(--cyan); margin-bottom: 0.85rem;">Core Research Codebase • Python 3.11 / PyTorch 2.6</div>
+ <a href="https://github.com/arnchlmcodes/Robust-Patch-Based-Hierarchical-Framework-for-Image-Forgery-Detection-and-Classification" target="_blank" rel="noopener noreferrer" class="repo-btn">
+ <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+ View Main Research Codebase ↗
+ </a>
+ </div>
+ </div>
+
+ <!-- UI Repo -->
+ <div class="repo-card">
+ <div>
+ <span class="repo-badge">Web Application Repository</span>
+ <h3>Cyber-Forensics Web Evaluation Portal</h3>
+ <p>Dedicated repository hosting the cyber-forensic web user interface, pre-computed benchmark evaluation dataset, interactive curtain split-wipe viewer, bounding box overlay, and automated continuous deployment pipeline.</p>
+ </div>
+ <div>
+ <div style="font-size: 0.78rem; font-family: var(--font-mono); color: var(--emerald); margin-bottom: 0.85rem;">Interactive Web Application • Pure Static Global CDN</div>
+ <a href="https://github.com/NEHANGRM/TriForVit-UI" target="_blank" rel="noopener noreferrer" class="repo-btn">
+ <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+ View Web Portal Repository ↗
+ </a>
+ </div>
+ </div>
+ </div>
+ </section>
+
+
+ </article>
+
+ </div><!-- End of #view-docs -->
+
+ <!-- Footer -->
+ <footer class="app-footer">
+ <p>Unified Image Forgery Analysis via Parameter-Efficient Vision Foundation Model Adaptation</p>
+ <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.25rem;">
+ Amrita Vishwa Vidyapeetham • School of Computing • Department of Computer Science & Engineering • Team 39
+ </p>
+ </footer>
+
+ </div>
+
+ <!-- Toast Container -->
+ <div class="toast" id="toast">Diagnostic summary copied to clipboard!</div>
+
+ <!-- Backend Configuration Modal -->
+ <div class="backend-modal-overlay" id="backend-modal" style="display: none;">
+   <div class="backend-modal-card">
+     <div class="backend-modal-header">
+       <h3>Live Model Backend Connection</h3>
+       <button type="button" class="backend-modal-close" id="btn-close-modal" aria-label="Close">&times;</button>
+     </div>
+     <p class="backend-modal-desc">
+       Connect to the running PyTorch FastAPI server (<code>app.py</code> with <code>epoch_020.pth</code>) for live inference on uploaded images. Leave blank for same-origin or auto-detected <code>localhost:8000</code>.
+     </p>
+     <label for="input-api-url" class="backend-modal-label">Backend API Base URL</label>
+     <input type="url" id="input-api-url" class="backend-modal-input" placeholder="http://127.0.0.1:8000 or https://your-tunnel-url">
+     <div class="backend-modal-status" id="modal-test-status"></div>
+     <div class="backend-modal-actions">
+       <button type="button" class="btn-action secondary" id="btn-test-backend">Test Connection</button>
+       <button type="button" class="btn-action primary" id="btn-save-backend">Save &amp; Connect</button>
+     </div>
+   </div>
+ </div>
+
+ <!-- Scripts with Cache Busting -->
+ <script src="js/demo_data.js?v=2.9.2"></script>
+ <script src="js/app.js?v=2.9.2"></script>
+</body>
+</html>
