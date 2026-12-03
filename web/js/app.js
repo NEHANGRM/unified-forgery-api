@@ -108,9 +108,8 @@ document.addEventListener('DOMContentLoaded', () => {
     localStorage.setItem('forensic_api_url', queryApiUrl.trim().replace(/\/+$/, ''));
   }
 
-  // Configure your deployed cloud inference URL (e.g. Hugging Face Spaces Docker URL)
-  // via deploy_to_hf.py --wire-ui or by setting this constant directly.
-  const DEFAULT_CLOUD_API_URL = '';
+  // Deployed cloud inference URL (Render Docker backend running epoch_020_executable.pt)
+  const DEFAULT_CLOUD_API_URL = 'https://unified-forgery-api.onrender.com';
 
   // State
   let currentAnalysisData = null;
@@ -118,7 +117,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let activeFilter = 'all';
   let splitLayer = 'overlay';
   let isDraggingSlider = false;
-  let activeApiBase = localStorage.getItem('forensic_api_url') || localStorage.getItem('forgesight_api_url') || DEFAULT_CLOUD_API_URL || '';
+  let activeApiBase = localStorage.getItem('forensic_api_url') || localStorage.getItem('forgesight_api_url') || DEFAULT_CLOUD_API_URL;
   let backendOnline = false;
 
   // --------------------------------------------------------------------------
@@ -143,19 +142,23 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   async function initBackendConnection() {
-    // Default immediately to Demo mode so UI is 100% responsive with 0ms delay
     setCloudDemoMode();
+    if (engineStatusText && DEFAULT_CLOUD_API_URL) {
+      engineStatusText.innerHTML = `<strong>Connecting Cloud PyTorch Backend...</strong> Waking <code>epoch_020_executable.pt</code> (may take ~30s on first load after idle)`;
+    }
 
     const isLocalHost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-    const candidates = [''];
+    const candidates = [];
+    if (isLocalHost) {
+      candidates.push('', 'http://127.0.0.1:8000', 'http://localhost:8000');
+    } else {
+      candidates.push('');
+    }
     if (activeApiBase) {
-      candidates.unshift(activeApiBase);
+      candidates.push(activeApiBase);
     }
     if (DEFAULT_CLOUD_API_URL) {
       candidates.push(DEFAULT_CLOUD_API_URL);
-    }
-    if (isLocalHost) {
-      candidates.push('http://127.0.0.1:8000', 'http://localhost:8000');
     }
 
     const seen = new Set();
@@ -164,13 +167,15 @@ document.addEventListener('DOMContentLoaded', () => {
       if (seen.has(normalized)) continue;
       seen.add(normalized);
 
-      const timeout = normalized === DEFAULT_CLOUD_API_URL || normalized === activeApiBase ? 3500 : 700;
+      const isCloud = normalized === DEFAULT_CLOUD_API_URL || normalized === activeApiBase;
+      const timeout = isCloud ? 20000 : 700;
       const health = await probeBackend(normalized, timeout);
       if (health && health.status === 'online') {
         setBackendOnline(normalized, health);
         return;
       }
     }
+    setCloudDemoMode();
   }
 
   function setBackendOnline(url, health) {
@@ -391,7 +396,7 @@ document.addEventListener('DOMContentLoaded', () => {
           const ep = activeApiBase
             ? `${activeApiBase}/api/classify_sample/${sampleId}`
             : `/api/classify_sample/${sampleId}`;
-          const response = await fetch(ep, { method: 'POST', signal: AbortSignal.timeout(8000) });
+          const response = await fetch(ep, { method: 'POST', signal: AbortSignal.timeout(25000) });
           if (response.ok) {
             const result = await response.json();
             displayResults(result, options);
